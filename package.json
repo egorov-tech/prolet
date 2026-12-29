@@ -1,0 +1,27 @@
+{
+  "name": "prolet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt generate",
+    "typecheck": "nuxt typecheck",
+    "test": "node --test --experimental-strip-types tests/*.test.ts",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "lucide-vue-next": "^1.0.0",
+    "nuxt": "^4.4.5",
+    "qrcode": "^1.5.4",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "~5.9",
+    "vue-tsc": "^3.4.5"
+  }
+}
