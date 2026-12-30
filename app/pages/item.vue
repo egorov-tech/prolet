@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft } from 'lucide-vue-next'
+import { cancelAction } from '~/utils/access'
 import { canCancel, cancelEntry, finishOperation, measure, NORM, STAGES } from '~/utils/domain'
 const route = useRoute()
 const { state, run, can, user, now } = useErp()
@@ -11,8 +12,8 @@ const link = computed(() => import.meta.client ? location.href.split('#')[0]! : 
 const microns = ref<number | ''>('')
 const defect = computed(() => { const e = history.value.find(x => !x.canceled); return e?.result === 'defect' ? e : undefined })
 const inShop = computed(() => ['assembly', 'weld', 'paint'].includes(item.value?.stage ?? ''))
-function finish() { const i = item.value!; run(s => finishOperation(s, i.id, user.value, now()), `${i.id}: ${STAGES[i.stage].toLowerCase()} закрыта`) }
-function check() { const i = item.value!, v = Number(microns.value); const ok = v >= NORM.min && v <= NORM.max; if (run(s => measure(s, i.id, v, user.value, now()), ok ? `${i.id} принято, можно отгружать` : `${i.id} вернули на покраску`)) microns.value = '' }
+function finish() { const i = item.value!; run('finish', s => finishOperation(s, i.id, user.value, now()), `${i.id}: ${STAGES[i.stage].toLowerCase()} закрыта`) }
+function check() { const i = item.value!, v = Number(microns.value); const ok = v >= NORM.min && v <= NORM.max; if (run('measure', s => measure(s, i.id, v, user.value, now()), ok ? `${i.id} принято, можно отгружать` : `${i.id} вернули на покраску`)) microns.value = '' }
 </script>
 <template>
   <section v-if="item && contract" class="stack">
@@ -21,14 +22,14 @@ function check() { const i = item.value!, v = Number(microns.value); const ok = 
       <div class="stack">
         <section class="block now"><div><p class="small muted">Сейчас</p><p class="big">{{ defect ? 'Покраска заново' : STAGES[item.stage] }}</p>
           <p v-if="defect" class="err">Контроль намерил {{ defect.microns }} мкм, нужно {{ NORM.min }}–{{ NORM.max }}.</p></div>
-          <template v-if="inShop"><button v-if="can('shop', 'director')" class="btn" type="button" @click="finish">Закрыть операцию «{{ STAGES[item.stage] }}»</button><p v-else class="muted">Операцию закрывает мастер цеха.</p></template>
-          <form v-else-if="item.stage === 'qc' && can('qc', 'director')" class="measure" @submit.prevent="check"><label class="field">Толщина покрытия, мкм<input v-model="microns" type="number" inputmode="numeric" min="1" max="999" required :placeholder="`${NORM.min}–${NORM.max}`"></label><button class="btn" type="submit">Сохранить промер</button></form>
+          <template v-if="inShop"><button v-if="can('finish')" class="btn" type="button" @click="finish">Закрыть операцию «{{ STAGES[item.stage] }}»</button><p v-else class="muted">Операцию закрывает мастер цеха.</p></template>
+          <form v-else-if="item.stage === 'qc' && can('measure')" class="measure" @submit.prevent="check"><label class="field">Толщина покрытия, мкм<input v-model="microns" type="number" inputmode="numeric" min="1" max="999" required :placeholder="`${NORM.min}–${NORM.max}`"></label><button class="btn" type="submit">Сохранить промер</button></form>
           <p v-else-if="item.stage === 'qc'" class="muted">Изделие ждёт промера от контролёра.</p>
-          <NuxtLink v-else-if="item.stage === 'ready' && can('shop', 'director', 'supply')" class="btn" to="/shipments">Оформить рейс</NuxtLink>
+          <NuxtLink v-else-if="item.stage === 'ready' && can('ship')" class="btn" to="/shipments">Оформить рейс</NuxtLink>
           <p v-else-if="shipment">Уехало рейсом {{ shipment.id }}, {{ time(shipment.at) }}. Машина {{ shipment.vehicle }}, водитель {{ shipment.driver }}.<template v-if="item.actId"> Вошло в акт {{ item.actId }}.</template></p>
         </section>
         <section class="block"><h2>История изделия</h2>
-          <ol v-if="history.length" class="log"><li v-for="e in history" :key="e.id" :class="{ off: e.canceled }"><time class="muted small">{{ time(e.at) }}</time><span><b>{{ STAGES[e.op] }}</b><template v-if="e.microns">, <span :class="{ err: e.result === 'defect' }">{{ e.microns }} мкм{{ e.result === 'defect' ? ', брак' : '' }}</span></template><small>{{ e.worker }}<template v-if="e.canceled">, запись отменена</template></small></span><button v-if="canCancel(state, e.id) && can('shop', 'qc', 'director')" class="link small" type="button" @click="run(s => cancelEntry(s, e.id), 'Запись отменена, изделие вернулось на операцию')">Отменить</button></li></ol>
+          <ol v-if="history.length" class="log"><li v-for="e in history" :key="e.id" :class="{ off: e.canceled }"><time class="muted small">{{ time(e.at) }}</time><span><b>{{ STAGES[e.op] }}</b><template v-if="e.microns">, <span :class="{ err: e.result === 'defect' }">{{ e.microns }} мкм{{ e.result === 'defect' ? ', брак' : '' }}</span></template><small>{{ e.worker }}<template v-if="e.canceled">, запись отменена</template></small></span><button v-if="canCancel(state, e.id) && can(cancelAction(e))" class="link small" type="button" @click="run(cancelAction(e), s => cancelEntry(s, e.id), 'Запись отменена, изделие вернулось на операцию')">Отменить</button></li></ol>
           <p v-else class="empty">Работа ещё не начиналась.</p>
         </section>
       </div>

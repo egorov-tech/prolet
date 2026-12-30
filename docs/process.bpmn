@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs" targetNamespace="http://bpmn.io/schema/bpmn">
+<bpmn:collaboration id="collab"><bpmn:participant id="pool" name="Завод" processRef="proc"/></bpmn:collaboration>
+<bpmn:process id="proc" isExecutable="false"><bpmn:laneSet id="ls">
+<bpmn:lane id="l_shop" name="Мастер цеха"><bpmn:flowNodeRef>start</bpmn:flowNodeRef><bpmn:flowNodeRef>asm</bpmn:flowNodeRef><bpmn:flowNodeRef>weld</bpmn:flowNodeRef><bpmn:flowNodeRef>join</bpmn:flowNodeRef><bpmn:flowNodeRef>paint</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:lane id="l_qc" name="Контролёр"><bpmn:flowNodeRef>m</bpmn:flowNodeRef><bpmn:flowNodeRef>g</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:lane id="l_ship" name="Мастер или снабженец"><bpmn:flowNodeRef>ship</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:lane id="l_dir" name="Директор"><bpmn:flowNodeRef>act</bpmn:flowNodeRef><bpmn:flowNodeRef>sign</bpmn:flowNodeRef><bpmn:flowNodeRef>end</bpmn:flowNodeRef></bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="start" name="Изделие в работе"><bpmn:outgoing>f0</bpmn:outgoing></bpmn:startEvent>
+<bpmn:userTask id="asm" name="Закрыть сборку"><bpmn:incoming>f0</bpmn:incoming><bpmn:outgoing>f1</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="weld" name="Закрыть сварку"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="join" name=""><bpmn:incoming>f2</bpmn:incoming><bpmn:incoming>f6</bpmn:incoming><bpmn:outgoing>f3</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="paint" name="Закрыть покраску"><bpmn:incoming>f3</bpmn:incoming><bpmn:outgoing>f4</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="m" name="Внести промер"><bpmn:incoming>f4</bpmn:incoming><bpmn:outgoing>f5</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g" name="80–140 мкм?"><bpmn:incoming>f5</bpmn:incoming><bpmn:outgoing>f6</bpmn:outgoing><bpmn:outgoing>f7</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="ship" name="Оформить рейс"><bpmn:incoming>f7</bpmn:incoming><bpmn:outgoing>f8</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="act" name="Собрать акт"><bpmn:incoming>f8</bpmn:incoming><bpmn:outgoing>f9</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="sign" name="Отметить подпись заказчика"><bpmn:incoming>f9</bpmn:incoming><bpmn:outgoing>f10</bpmn:outgoing></bpmn:userTask>
+<bpmn:endEvent id="end" name="Акт подписан"><bpmn:incoming>f10</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="f0" name="" sourceRef="start" targetRef="asm"/>
+<bpmn:sequenceFlow id="f1" name="" sourceRef="asm" targetRef="weld"/>
+<bpmn:sequenceFlow id="f2" name="" sourceRef="weld" targetRef="join"/>
+<bpmn:sequenceFlow id="f3" name="" sourceRef="join" targetRef="paint"/>
+<bpmn:sequenceFlow id="f4" name="" sourceRef="paint" targetRef="m"/>
+<bpmn:sequenceFlow id="f5" name="" sourceRef="m" targetRef="g"/>
+<bpmn:sequenceFlow id="f6" name="Нет, брак" sourceRef="g" targetRef="join"/>
+<bpmn:sequenceFlow id="f7" name="Да" sourceRef="g" targetRef="ship"/>
+<bpmn:sequenceFlow id="f8" name="" sourceRef="ship" targetRef="act"/>
+<bpmn:sequenceFlow id="f9" name="" sourceRef="act" targetRef="sign"/>
+<bpmn:sequenceFlow id="f10" name="" sourceRef="sign" targetRef="end"/>
+</bpmn:process><bpmndi:BPMNDiagram id="d"><bpmndi:BPMNPlane id="p" bpmnElement="collab">
+<bpmndi:BPMNShape id="pool_di" bpmnElement="pool" isHorizontal="true"><dc:Bounds x="160" y="80" width="1200" height="570"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="l_shop_di" bpmnElement="l_shop" isHorizontal="true"><dc:Bounds x="190" y="80" width="1170" height="150"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="l_qc_di" bpmnElement="l_qc" isHorizontal="true"><dc:Bounds x="190" y="230" width="1170" height="140"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="l_ship_di" bpmnElement="l_ship" isHorizontal="true"><dc:Bounds x="190" y="370" width="1170" height="140"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="l_dir_di" bpmnElement="l_dir" isHorizontal="true"><dc:Bounds x="190" y="510" width="1170" height="140"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="222" y="132" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="198" y="172" width="84" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="asm_di" bpmnElement="asm"><dc:Bounds x="310" y="110" width="100" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="weld_di" bpmnElement="weld"><dc:Bounds x="460" y="110" width="100" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="join_di" bpmnElement="join" isMarkerVisible="true"><dc:Bounds x="605" y="125" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="paint_di" bpmnElement="paint"><dc:Bounds x="700" y="110" width="100" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="m_di" bpmnElement="m"><dc:Bounds x="700" y="260" width="100" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_di" bpmnElement="g" isMarkerVisible="true"><dc:Bounds x="865" y="275" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="850" y="255" width="80" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="ship_di" bpmnElement="ship"><dc:Bounds x="960" y="400" width="100" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="act_di" bpmnElement="act"><dc:Bounds x="960" y="540" width="100" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="sign_di" bpmnElement="sign"><dc:Bounds x="1110" y="540" width="100" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="1272" y="562" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1248" y="602" width="84" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="f0_di" bpmnElement="f0"><di:waypoint x="258" y="150"/><di:waypoint x="310" y="150"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="410" y="150"/><di:waypoint x="460" y="150"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="560" y="150"/><di:waypoint x="605" y="150"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="655" y="150"/><di:waypoint x="700" y="150"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="750" y="190"/><di:waypoint x="750" y="260"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="800" y="300"/><di:waypoint x="865" y="300"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="890" y="325"/><di:waypoint x="890" y="350"/><di:waypoint x="630" y="350"/><di:waypoint x="630" y="175"/><bpmndi:BPMNLabel><dc:Bounds x="636" y="329" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="915" y="300"/><di:waypoint x="1010" y="300"/><di:waypoint x="1010" y="400"/><bpmndi:BPMNLabel><dc:Bounds x="930" y="282" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f8_di" bpmnElement="f8"><di:waypoint x="1010" y="480"/><di:waypoint x="1010" y="540"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f9_di" bpmnElement="f9"><di:waypoint x="1060" y="580"/><di:waypoint x="1110" y="580"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f10_di" bpmnElement="f10"><di:waypoint x="1210" y="580"/><di:waypoint x="1272" y="580"/></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>

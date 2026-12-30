@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ACCESS } from '~/utils/access'
 import { Banknote, ChartColumn, ClipboardCheck, Factory, House, LayoutGrid, NotebookText, Package, RotateCcw, ShoppingCart, Truck, X } from 'lucide-vue-next'
 const { role, user, toast, reset, state } = useErp()
 const route = useRoute()
@@ -6,12 +7,12 @@ const more = ref(false)
 const all: { to: string; label: string; short?: string; icon: typeof House; roles?: Role[] }[] = [
   { to: '/', label: 'Главная', icon: House },
   { to: '/production', label: 'Производство', short: 'Цех', icon: Factory },
-  { to: '/quality', label: 'Контроль', icon: ClipboardCheck, roles: ['director', 'qc'] },
+  { to: '/quality', label: 'Контроль', icon: ClipboardCheck, roles: ACCESS.measure },
   { to: '/journal', label: 'Журнал работ', short: 'Журнал', icon: NotebookText },
-  { to: '/shipments', label: 'Отгрузки', short: 'Рейсы', icon: Truck, roles: ['director', 'shop', 'supply'] },
-  { to: '/supply', label: 'Счета', icon: ShoppingCart, roles: ['director', 'supply'] },
+  { to: '/shipments', label: 'Отгрузки', short: 'Рейсы', icon: Truck, roles: ACCESS.ship },
+  { to: '/supply', label: 'Счета', icon: ShoppingCart, roles: ACCESS.receive },
   { to: '/stock', label: 'Склад', icon: Package, roles: ['director', 'supply', 'shop'] },
-  { to: '/finance', label: 'Договоры и акты', short: 'Акты', icon: Banknote, roles: ['director'] },
+  { to: '/finance', label: 'Договоры и акты', short: 'Акты', icon: Banknote, roles: ACCESS.act },
   { to: '/reports', label: 'Отчёт месяца', short: 'Отчёт', icon: ChartColumn, roles: ['director'] },
 ]
 const items = computed(() => all.filter(i => !i.roles || i.roles.includes(role.value)))

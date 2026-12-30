@@ -8,7 +8,7 @@ const mat = (i: Invoice) => state.value.materials.find(m => m.id === i.materialI
 const m = computed(() => mat(inv.value))
 const diff = computed(() => Math.round((inv.value.price / m.value.lastPrice - 1) * 1000) / 10)
 watch(() => inv.value.id, () => { refusing.value = false; note.value = '' })
-function decide(ok: boolean) { const i = inv.value; open.value = i.id; if (run(s => decideInvoice(s, i.id, ok, note.value), ok ? `Счёт ${i.no} согласован` : `Счёт ${i.no} вернулся снабжению`)) refusing.value = false }
+function decide(ok: boolean) { const i = inv.value; open.value = i.id; if (run('decide', s => decideInvoice(s, i.id, ok, note.value), ok ? `Счёт ${i.no} согласован` : `Счёт ${i.no} вернулся снабжению`)) refusing.value = false }
 </script>
 <template>
   <section class="stack"><header><h1>Счета поставщиков</h1><p class="muted">Рядом со счётом потребность, остаток и прошлая цена</p></header>
@@ -16,8 +16,8 @@ function decide(ok: boolean) { const i = inv.value; open.value = i.id; if (run(s
       <section class="block stack"><div class="head"><div><h2>Счёт № {{ inv.no }}</h2><p class="muted small">{{ inv.supplier }}, с {{ day(inv.since) }}</p></div><b class="total">{{ money(inv.qty * inv.price) }}</b></div>
         <dl class="sum"><div><dt>Материал</dt><dd>{{ m.name }}</dd></div><div><dt>Нужно по чертежам</dt><dd>{{ m.need.toLocaleString('ru-RU') }} {{ m.unit }}</dd></div><div><dt>Есть на складе</dt><dd>{{ m.stock.toLocaleString('ru-RU') }} {{ m.unit }}</dd></div><div><dt>Не хватает</dt><dd :class="{ err: shortage(m) }">{{ shortage(m).toLocaleString('ru-RU') }} {{ m.unit }}</dd></div><div><dt>В счёте</dt><dd>{{ inv.qty.toLocaleString('ru-RU') }} {{ m.unit }}</dd></div><div><dt>Цена</dt><dd>{{ money(inv.price) }}<small v-if="inv.status !== 'received' && diff" :class="diff > 0 ? 'err' : 'ok'">{{ diff > 0 ? 'дороже' : 'дешевле' }} на {{ Math.abs(diff).toLocaleString('ru-RU') }}%, было {{ money(m.lastPrice) }}</small></dd></div></dl>
         <p v-if="inv.note" class="err">Причина отказа: {{ inv.note }}</p>
-        <template v-if="inv.status === 'pending'"><template v-if="can('director')"><label v-if="refusing" class="field">Что исправить<textarea v-model="note" autofocus /></label><div class="acts"><template v-if="refusing"><button class="btn" type="button" @click="decide(false)">Вернуть снабжению</button><button class="btn soft" type="button" @click="refusing = false">Назад</button></template><template v-else><button class="btn" type="button" @click="decide(true)">Согласовать</button><button class="btn soft" type="button" @click="refusing = true">Отклонить</button></template></div></template><p v-else class="muted">Решение принимает директор.</p></template>
-        <template v-if="inv.status === 'approved'"><button v-if="can('supply', 'director')" class="btn" type="button" @click="open = inv.id; run(s => receiveInvoice(s, inv.id), 'Материал принят на склад')">Принять на склад</button></template>
+        <template v-if="inv.status === 'pending'"><template v-if="can('decide')"><label v-if="refusing" class="field">Что исправить<textarea v-model="note" autofocus /></label><div class="acts"><template v-if="refusing"><button class="btn" type="button" @click="decide(false)">Вернуть снабжению</button><button class="btn soft" type="button" @click="refusing = false">Назад</button></template><template v-else><button class="btn" type="button" @click="decide(true)">Согласовать</button><button class="btn soft" type="button" @click="refusing = true">Отклонить</button></template></div></template><p v-else class="muted">Решение принимает директор.</p></template>
+        <template v-if="inv.status === 'approved'"><button v-if="can('receive')" class="btn" type="button" @click="open = inv.id; run('receive', s => receiveInvoice(s, inv.id), 'Материал принят на склад')">Принять на склад</button></template>
       </section></div>
   </section>
 </template>
