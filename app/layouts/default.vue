@@ -1,26 +1,26 @@
 <script setup lang="ts">
-import { ACCESS } from '~/utils/access'
+import { canOpen } from '~/utils/access'
 import { Banknote, ChartColumn, ClipboardCheck, Factory, House, LayoutGrid, NotebookText, Package, RotateCcw, ShoppingCart, Truck, X } from 'lucide-vue-next'
 const { role, user, toast, reset, state } = useErp()
 const route = useRoute()
 const more = ref(false)
-const all: { to: string; label: string; short?: string; icon: typeof House; roles?: Role[] }[] = [
+const all: { to: string; label: string; short?: string; icon: typeof House }[] = [
   { to: '/', label: 'Главная', icon: House },
   { to: '/production', label: 'Производство', short: 'Цех', icon: Factory },
-  { to: '/quality', label: 'Контроль', icon: ClipboardCheck, roles: ACCESS.measure },
+  { to: '/quality', label: 'Контроль', icon: ClipboardCheck },
   { to: '/journal', label: 'Журнал работ', short: 'Журнал', icon: NotebookText },
-  { to: '/shipments', label: 'Отгрузки', short: 'Рейсы', icon: Truck, roles: ACCESS.ship },
-  { to: '/supply', label: 'Счета', icon: ShoppingCart, roles: ACCESS.receive },
-  { to: '/stock', label: 'Склад', icon: Package, roles: ['director', 'supply', 'shop'] },
-  { to: '/finance', label: 'Договоры и акты', short: 'Акты', icon: Banknote, roles: ACCESS.act },
-  { to: '/reports', label: 'Отчёт месяца', short: 'Отчёт', icon: ChartColumn, roles: ['director'] },
+  { to: '/shipments', label: 'Отгрузки', short: 'Рейсы', icon: Truck },
+  { to: '/supply', label: 'Счета', icon: ShoppingCart },
+  { to: '/stock', label: 'Склад', icon: Package },
+  { to: '/finance', label: 'Договоры и акты', short: 'Акты', icon: Banknote },
+  { to: '/reports', label: 'Отчёт месяца', short: 'Отчёт', icon: ChartColumn },
 ]
-const items = computed(() => all.filter(i => !i.roles || i.roles.includes(role.value)))
+const items = computed(() => all.filter(i => canOpen(role.value, i.to)))
 const tabs = computed(() => items.value.length > 5 ? items.value.slice(0, 4) : items.value)
 const rest = computed(() => items.value.slice(tabs.value.length))
 const pending = computed(() => state.value.invoices.filter(i => i.status === 'pending').length)
 const active = (to: string) => route.path.replace(/\/$/, '') === to.replace(/\/$/, '') || (to === '/production' && route.path.startsWith('/item'))
-watch(role, () => { if (!items.value.some(i => active(i.to))) navigateTo('/') })
+watch(role, () => { if (!canOpen(role.value, route.path)) navigateTo('/') })
 watch(() => route.fullPath, () => { more.value = false })
 </script>
 <template>

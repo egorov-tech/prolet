@@ -12,6 +12,17 @@ export const ACCESS: Record<Action, Role[]> = {
   decide: ['director'],
   receive: ['supply', 'director'],
 }
+/** Разделы, закрытые для части ролей. Остальные открыты всем, карточка по QR тоже. */
+export const SECTIONS: Record<string, Role[]> = {
+  '/quality': ACCESS.measure,
+  '/shipments': ACCESS.ship,
+  '/supply': ACCESS.receive,
+  '/stock': ['shop', 'supply', 'director'],
+  '/finance': ACCESS.act,
+  '/reports': ['director'],
+}
+export const canOpen = (role: Role, path: string) => SECTIONS[path.split(/[?#]/)[0]!.replace(/\/+$/, '')]?.includes(role) ?? true
+
 const HOLDER: Record<Action, string> = { finish: 'мастер цеха', measure: 'контролёр', ship: 'мастер или снабженец', act: 'директор', decide: 'директор', receive: 'снабженец' }
 
 export const allowed = (role: Role, action: Action) => ACCESS[action].includes(role)
